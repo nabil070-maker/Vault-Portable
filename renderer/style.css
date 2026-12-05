@@ -98,7 +98,7 @@ pre.txt{margin-top:14px;max-height:300px;overflow:auto;background:#071022;border
 .ok{color:var(--grn)!important}
 .foot{margin:14px 0 0;text-align:center;font:11px var(--mono);color:var(--mut)}
 .qr{display:flex;gap:16px;align-items:flex-start}
-.qr img{width:170px;height:170px;border-radius:10px;background:#fff;padding:6px}
+.qr img{flex:none;width:auto;height:auto;max-width:none;background:#fff;border-radius:8px;image-rendering:pixelated}
 .qr>div{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1}
 code.sel{user-select:all;word-break:break-all;background:#071022;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px}
 code.big{font-size:14px;letter-spacing:.06em;color:#fbbf24}
