@@ -6,7 +6,7 @@ const call = (ch, ...a) =>
 
 const names = ['status', 'unlock', 'lock', 'list', 'get', 'addItem', 'updateItem', 'removeItem',
   'addFolder', 'deleteFolder', 'pickFiles', 'importPaths', 'exportItem', 'changePassword',
-  'twofaBegin', 'twofaConfirm', 'twofaDisable', 'recover', 'setSettings', 'copy'];
+  'twofaBegin', 'twofaConfirm', 'twofaDisable', 'recover', 'setSettings', 'copy',   'twofaBegin', 'twofaConfirm', 'twofaDisable', 'recover', 'setSettings', 'copy', 'qrMode'];
 
 const api = {};
 for (const n of names) api[n] = (...a) => call(n, ...a);
