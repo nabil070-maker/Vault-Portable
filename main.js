@@ -27,6 +27,10 @@ const vault = new Vault(dataDir);
 let win = null;
 let clipTimer = null;
 let clipText = null;
+let qrOpen = false;
+function applyCapture() {
+  if (win) win.setContentProtection(!!vault.meta.settings.blockCapture && !qrOpen);
+}
 
 function createWindow() {
   win = new BrowserWindow({
@@ -41,7 +45,7 @@ function createWindow() {
     }
   });
   Menu.setApplicationMenu(null);
-  win.setContentProtection(!!vault.meta.settings.blockCapture);
+  applyCapture();
   win.webContents.on('will-navigate', e => e.preventDefault());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
@@ -111,7 +115,7 @@ async function expand(paths) {
 
 h('status', () => vault.status());
 h('unlock', pw => vault.unlock(pw));
-h('lock', () => vault.lock());
+h('lock', () => { qrOpen = false; applyCapture(); vault.lock(); });
 h('list', () => vault.list());
 h('get', id => vault.get(id));
 h('addItem', d => vault.addItem(d));
@@ -140,17 +144,18 @@ h('exportItem', async id => {
 h('changePassword', (o, n) => vault.changePassword(o, n));
 h('twofaBegin', async () => {
   const d = await vault.twofaBegin();
-  d.qr = await QRCode.toDataURL(d.uri, { margin: 1, width: 240 });
+    d.qr = await QRCode.toDataURL(d.uri, { margin: 4, scale: 6, errorCorrectionLevel: 'M' });
   delete d.uri;
   return d;
 });
 h('twofaConfirm', c => vault.twofaConfirm(c));
 h('twofaDisable', pw => vault.twofaDisable(pw));
 h('recover', (rk, code, pw) => vault.recover(rk, code, pw));
+h('qrMode', on => { qrOpen = !!on; applyCapture(); });
 
 h('setSettings', async p => {
   const s = await vault.setSettings(p || {});
-  if (win) win.setContentProtection(!!s.blockCapture);
+    applyCapture();
   return s;
 });
 
