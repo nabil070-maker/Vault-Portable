@@ -1,0 +1,29 @@
+{
+  "name": "vault-portable",
+  "version": "1.0.0",
+  "description": "Portable encrypted vault",
+  "main": "main.js",
+  "author": "Nabil",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "icon": "node scripts/make-icon.js",
+    "build": "npm run icon && electron-builder --win portable --x64"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "sharp": "^0.33.5"
+  },
+  "build": {
+    "appId": "com.nabil.vaultportable",
+    "productName": "Vault",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "vault.js", "renderer/**/*", "package.json"],
+    "win": { "target": "portable", "icon": "build/icon.png" },
+    "portable": { "artifactName": "Vault-Portable.exe" }
+  }
+}
