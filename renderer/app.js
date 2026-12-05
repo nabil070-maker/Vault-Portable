@@ -62,7 +62,7 @@ function modal(title, html, { wide = false, locked = false } = {}) {
   m.className = 'overlay';
   m.innerHTML = `<div class="modal ${wide ? 'wide' : ''}"><div class="mh"><h3>${esc(title)}</h3>${locked ? '' : `<button class="icon" data-close>${ic('x')}</button>`}</div><div class="mb">${html}</div></div>`;
   document.body.appendChild(m);
-  m.close = () => m.remove();
+  m.close = () => { m.remove(); m.onclose?.(); };
   m.addEventListener('mousedown', e => { if (!locked && e.target === m) m.close(); });
   $$('[data-close]', m).forEach(b => b.addEventListener('click', m.close));
   return m;
@@ -316,6 +316,7 @@ function renderTf(m) {
   $('#tf-on', m).onclick = async () => {
     try {
       const d = await api.twofaBegin();
+      await api.qrMode(true);
       box.innerHTML = `<div class="qr"><img src="${d.qr}"><div>
         <p>1. Scan with your authenticator app, or type this key:</p><code class="sel">${esc(d.secret)}</code>
         <p>2. Save this <b>recovery key</b> somewhere safe. It is shown only once:</p><code class="sel big">${esc(d.recoveryKey)}</code>
@@ -324,7 +325,7 @@ function renderTf(m) {
         <div class="row"><input id="tf-code" maxlength="6" inputmode="numeric" placeholder="000000"><button class="btn primary sm" id="tf-ok">Confirm</button></div></div></div>`;
       $('#tf-cpk', m).onclick = async () => { await api.copy(d.recoveryKey, 30); toast('Copied · clears in 30s'); };
       $('#tf-ok', m).onclick = async () => {
-        try { await api.twofaConfirm($('#tf-code', m).value); await syncStatus(); renderTf(m); toast('2FA enabled'); } catch (e) { toast(e.message, true); }
+        try { await api.twofaConfirm($('#tf-code', m).value); await api.qrMode(false); await syncStatus(); renderTf(m); toast('2FA enabled'); } catch (e) { toast(e.message, true); }
       };
     } catch (e) { toast(e.message, true); }
   };
@@ -342,6 +343,7 @@ async function openSettings() {
       <button class="btn" id="s-save">Save preferences</button></div>
     <p class="foot">AES-256-GCM · scrypt N=2¹⁷ · data lives in ./data</p>`, { wide: true });
   renderTf(m);
+  m.onclose = () => api.qrMode(false).catch(() => {});
   $('#s-pw', m).onclick = () => openChangePw(false);
   $('#s-save', m).onclick = async () => {
     try {
